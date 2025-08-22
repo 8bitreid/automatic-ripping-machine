@@ -515,7 +515,14 @@ def put_track(job, t_no, seconds, aspect, fps, mainfeature, source, filename="")
         basename=job.title,
         filename=filename
     )
-    job_track.ripped = (seconds > int(job.config.MINLENGTH))
+    # Safely convert MINLENGTH to int with default fallback
+    try:
+        min_length = int(job.config.MINLENGTH) if job.config.MINLENGTH else 600
+    except (ValueError, TypeError):
+        min_length = 600
+        logging.warning(f"Invalid MINLENGTH value '{job.config.MINLENGTH}', using default: 600")
+    
+    job_track.ripped = (seconds > min_length)
     database_adder(job_track)
 
 
